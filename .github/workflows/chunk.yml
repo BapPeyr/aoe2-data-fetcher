@@ -1,0 +1,38 @@
+name: chunk-data
+on:
+  push:
+    paths:
+      - '.github/workflows/chunk.yml'
+permissions:
+  contents: write
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Telechargement et decoupage des donnees
+        run: |
+          set -e
+          mkdir -p payload
+          curl -fsSL --retry 3 -o master.zip https://github.com/peterolson/AOE2-Real-Map-Creator/archive/refs/heads/master.zip
+          unzip -q master.zip
+          cp AOE2-Real-Map-Creator-master/data/elevation_downsample.tsv payload/
+          cp AOE2-Real-Map-Creator-master/data/Koeppen-Geiger-ASCII.txt payload/
+          cp AOE2-Real-Map-Creator-master/maps/tiny.aoe2scenario payload/
+          curl -fsSL --retry 3 -o payload/ne_10m_land.zip https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip
+          curl -fsSL --retry 3 -o payload/ne_10m_lakes.zip https://naciscdn.org/naturalearth/10m/physical/ne_10m_lakes.zip
+          curl -fsSL --retry 3 -o payload/ne_10m_rivers_lake_centerlines.zip https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip
+          curl -fsSL --retry 3 -o payload/ne_10m_roads.zip https://naciscdn.org/naturalearth/10m/cultural/ne_10m_roads.zip
+          rm -rf AOE2-Real-Map-Creator-master master.zip
+          tar -C payload -cJf payload.tar.xz .
+          split -b 800k -d -a 3 payload.tar.xz part_
+          sha256sum payload.tar.xz > manifest.txt
+          ls -la part_* >> manifest.txt
+          rm -rf payload payload.tar.xz
+      - name: Commit des chunks
+        run: |
+          git config user.name "chunk-bot"
+          git config user.email "action@users.noreply.github.com"
+          git add part_* manifest.txt
+          git commit -m "data chunks"
+          git push
