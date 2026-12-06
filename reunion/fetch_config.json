@@ -1,0 +1,29 @@
+{
+  "center_lat": -21.13,
+  "center_lon": 55.53,
+  "dlat": 0.27,
+  "dlon": 0.35,
+  "rotation": 0,
+  "geo_checks": [
+    ["Piton des Neiges", -21.0923, 55.4752, "terre"],
+    ["Piton de la Fournaise", -21.244, 55.708, "terre"],
+    ["Saint-Denis", -20.8823, 55.4504, "terre"],
+    ["Saint-Paul", -21.0096, 55.2707, "terre"],
+    ["Saint-Pierre", -21.3393, 55.4781, "terre"],
+    ["Le Port", -20.9373, 55.2919, "terre"],
+    ["Saint-Benoit", -21.0380, 55.7194, "terre"],
+    ["Saint-Leu", -21.1706, 55.2882, "terre"],
+    ["Saint-Louis", -21.2859, 55.4112, "terre"],
+    ["Saint-Joseph", -21.3784, 55.6192, "terre"],
+    ["Cilaos", -21.1336, 55.4718, "terre"],
+    ["Sainte-Rose", -21.1298, 55.7963, "terre"],
+    ["Pointe des Galets", -20.9242, 55.2875, "terre"],
+    ["Pointe au Sel", -21.1906, 55.2831, "terre"],
+    ["Pointe des Cascades", -21.18, 55.84, "terre"],
+    ["Pointe de la Table", -21.3311, 55.8089, "terre"],
+    ["Pointe de Langevin", -21.389, 55.6464, "terre"],
+    ["Cap La Houssaye", -21.0179, 55.2352, "terre"],
+    ["Pointe des Jardins", -20.8722, 55.4489, "terre"],
+    ["Rade au large de Saint-Denis", -20.865, 55.45, "eau"]
+  ]
+}
