@@ -1,0 +1,40 @@
+name: fetch-reunion
+on:
+  push:
+    paths:
+      - 'reunion/**'
+      - '.github/workflows/fetch-reunion.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch local data (OSM raster + terrarium MNT)
+        run: |
+          cd reunion
+          python3 fetch_local.py fetch_config.json > fetch_output.log 2>&1 || echo "FETCH_EXITED_NONZERO (geo_checks ?)" >> fetch_output.log
+          tail -40 fetch_output.log
+      - name: Package
+        run: |
+          cd reunion
+          ls -la
+          sha256sum local_land.b local_roads.b local_elev.f32 > SHA256SUMS
+          tar cfJ ../reunion-data.tar.xz local_land.b local_land.json local_roads.b local_elev.f32 local_elev.json SHA256SUMS fetch_output.log
+          cd ..
+          rm -rf chunks-reunion
+          mkdir -p chunks-reunion
+          split -b 800000 -d -a 3 reunion-data.tar.xz chunks-reunion/reunion_part_
+          sha256sum reunion-data.tar.xz | awk '{print $1}' > chunks-reunion/reunion_data.sha256
+          wc -c chunks-reunion/* | tail -1
+          rm reunion-data.tar.xz
+      - name: Commit chunks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chunks-reunion
+          git commit -m "data: reunion fetch chunks" || echo "nothing to commit"
+          git push
